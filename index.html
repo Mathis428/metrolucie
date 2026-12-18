@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boîtier">
+<meta name="theme-color" content="#f6f1e9">
+<title>Boîtier</title>
+<style>
+  :root {
+    --fond: #f6f1e9; --carte: #fffdf9; --encre: #1f1b16; --doux: #6f665b; --trait: #e6ddcf;
+    --accent: #c2502e; --accent-doux: #f4e1d8; --ok: #2f7a4f; --rayon: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--fond); color: var(--encre);
+    font: 16px/1.45 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+    padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 2px 18px; }
+  h1 { font: 700 26px/1.1 ui-serif, Georgia, serif; margin: 0; letter-spacing: -0.01em; }
+  header button { font-size: 14px; }
+  h2 { font: 650 17px/1.2 inherit; margin: 0 0 4px; }
+  .sous { color: var(--doux); font-size: 14px; margin: 0 0 14px; }
+  section { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 18px 16px; margin-bottom: 14px; }
+  label { display: block; font-size: 14px; color: var(--doux); margin: 12px 0 5px; }
+  input[type=text], input[type=password], input[type=number], input[type=search], textarea, select {
+    width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--trait);
+    border-radius: 10px; padding: 11px 12px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-doux); }
+  textarea { min-height: 96px; resize: vertical; }
+  button {
+    font: inherit; font-weight: 600; border: 1px solid var(--trait); background: #fff; color: var(--encre);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.lien { border: 0; background: none; color: var(--accent); padding: 4px 0; }
+  button:disabled { opacity: .5; cursor: default; }
+  .ligne { display: flex; gap: 10px; align-items: center; }
+  .ligne > * { flex: 1; }
+  .compteur { font-size: 13px; color: var(--doux); text-align: right; margin-top: 4px; }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+  .note { font-size: 13px; color: var(--doux); }
+
+  /* Aperçu de l'écran e-ink (400 x 300) */
+  .eink-cadre { background: #2a2622; border-radius: 14px; padding: 12px; margin-top: 14px; }
+  .eink { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #ecebe6; color: #111; border-radius: 3px;
+    font-family: Helvetica, Arial, sans-serif; overflow: hidden; container-type: inline-size; }
+  .eink .t { position: absolute; left: 0; right: 0; top: 3.5cqw; text-align: center; font-weight: 700; font-size: 6cqw; }
+  .eink .boite { position: absolute; left: 2.5cqw; right: 2.5cqw; top: 11.5cqw; height: 24cqw; border: .5cqw solid #111; border-radius: 1.5cqw; padding: 1.2cqw 2.5cqw; }
+  .eink .boite b { display: block; font-size: 2.9cqw; }
+  .eink .boite p { margin: .6cqw 0 0; font-size: 3.6cqw; line-height: 1.22; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .eink .bt { position: absolute; left: 2.5cqw; font-size: 3.6cqw; font-weight: 700; display: flex; gap: 2.5cqw; align-items: center; }
+  .eink .bt i { font-style: normal; width: 7cqw; height: 7cqw; border: .5cqw solid #111; border-radius: 1.4cqw; display: grid; place-items: center; }
+  .eink .bt span small { display: block; font-weight: 400; font-size: 2.6cqw; }
+  .eink .pied { position: absolute; left: 0; right: 0; bottom: 0; height: 7cqw; border-top: .3cqw solid #111; font-size: 3cqw; font-weight: 700; padding: 1.6cqw 3cqw; }
+
+  .historique { list-style: none; margin: 14px 0 0; padding: 0; }
+  .historique li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--trait); }
+  .historique li div { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .historique li small { display: block; color: var(--doux); font-size: 12px; margin-bottom: 2px; }
+  .historique li:first-child small::after { content: " · affiché"; color: var(--ok); font-weight: 600; }
+
+  .trajet { border: 1px solid var(--trait); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .trajet-tete { display: flex; justify-content: space-between; align-items: center; }
+  .pastille { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--encre); color: #fff; font-weight: 700; font-size: 14px; margin-right: 8px; }
+  .resultats { list-style: none; padding: 0; margin: 8px 0 0; max-height: 280px; overflow: auto; }
+  .resultats li button { width: 100%; text-align: left; font-weight: 500; margin-top: 6px; }
+  .resultats li button small { color: var(--doux); font-weight: 400; }
+
+  .couleur { display: flex; align-items: center; gap: 12px; }
+  .couleur input[type=color] { width: 54px; height: 44px; border: 1px solid var(--trait); border-radius: 10px; padding: 3px; background: #fff; }
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .puces button { padding: 6px 10px; font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+  .puces button span { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0002; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .interrupteur { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .interrupteur input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+  pre { background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 10px; font-size: 13px; overflow: auto; white-space: pre-wrap; }
+
+  .barre { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--fond) 88%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--trait);
+    transform: translateY(110%); transition: transform .2s ease; }
+  .barre.visible { transform: none; }
+  .barre div { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .barre span { flex: 1; font-size: 14px; color: var(--doux); }
+  .toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -150%); background: var(--encre); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: transform .2s ease; z-index: 9; max-width: 90vw; }
+  .toast.visible { transform: translate(-50%, 0); }
+  .cache { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .barre, .toast { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Le boîtier de Lucie</h1>
+    <button class="lien cache" id="deconnexion">Se déconnecter</button>
+  </header>
+
+  <!-- Connexion -->
+  <section id="vue-connexion">
+    <h2>Connexion</h2>
+    <p class="sous">Le mot de passe est dans le fichier <code>page_mot_de_passe.txt</code> sur ton PC.</p>
+    <form id="form-connexion">
+      <input type="password" id="mdp" autocomplete="current-password" placeholder="Mot de passe" required>
+      <div class="actions"><span class="note" id="erreur-connexion"></span><button class="principal">Se connecter</button></div>
+    </form>
+  </section>
+
+  <div id="vue-reglages" class="cache">
+    <!-- Mot pour Lucie -->
+    <section>
+      <h2>Un mot pour Lucie</h2>
+      <p class="sous">Il s'affiche sur l'écran d'accueil au prochain appui sur le bouton 1.</p>
+      <textarea id="message" maxlength="200" placeholder="Bonne journée ma belle…"></textarea>
+      <div class="compteur"><span id="compteur">0</span> / 200</div>
+      <div class="eink-cadre"><div class="eink" id="apercu-eink"></div></div>
+      <div class="actions">
+        <span class="note">Pas d'émojis : l'écran ne sait pas les dessiner.</span>
+        <button class="principal" id="envoyer">Envoyer</button>
+      </div>
+      <ul class="historique" id="historique"></ul>
+    </section>
+
+    <!-- Trajets -->
+    <section>
+      <h2>Trajets</h2>
+      <p class="sous">Station, direction et temps pour aller de chez elle jusqu'au quai.</p>
+      <div id="trajets"></div>
+      <div class="actions">
+        <button class="lien" id="ajouter-trajet">+ Ajouter un 2e trajet</button>
+      </div>
+      <label for="marge">Marge sur le quai (arriver avant le métro)</label>
+      <div class="ligne"><input type="number" id="marge" min="0" max="10" step="0.5"><span class="note">minutes</span></div>
+    </section>
+
+    <!-- Lumières -->
+    <section>
+      <h2>Lumières</h2>
+      <p class="sous">Couleur et luminosité à l'allumage (boutons 2 et 3).</p>
+      <div id="lumieres"></div>
+    </section>
+
+    <!-- Écran -->
+    <section>
+      <h2>Écran</h2>
+      <label for="accueil">Titre de l'accueil</label>
+      <input type="text" id="accueil" maxlength="22">
+      <label for="retour">Retour à l'accueil après l'écran des métros</label>
+      <div class="ligne"><input type="number" id="retour" min="1" max="60" step="1"><span class="note">minutes</span></div>
+      <div class="interrupteur"><span>Afficher la météo</span><input type="checkbox" id="meteo"></div>
+    </section>
+
+    <!-- Aperçu -->
+    <section>
+      <h2>Ce que le boîtier recevrait maintenant</h2>
+      <p class="sous">Pour vérifier les réglages enregistrés (sans appuyer sur le boîtier).</p>
+      <button id="btn-apercu">Voir</button>
+      <pre id="apercu" class="cache"></pre>
+    </section>
+  </div>
+</main>
+
+<div class="barre" id="barre"><div><span>Modifications non enregistrées</span><button id="annuler">Annuler</button><button class="principal" id="enregistrer">Enregistrer</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://dyxwehvstzlmjokjeegb.supabase.co/functions/v1/metrolucie-admin";
+const $ = (s) => document.querySelector(s);
+let mdp = localStorage.getItem("mdp") || "";
+let reglages = null, origine = "", messages = [];
+
+function toast(t) {
+  const e = $("#toast"); e.textContent = t; e.classList.add("visible");
+  clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("visible"), 2600);
+}
+async function appel(action, donnees = {}) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-mdp": mdp },
+    body: JSON.stringify({ action, ...donnees }) });
+  const d = await r.json().catch(() => ({ erreur: "réponse illisible" }));
+  if (r.status === 401) { deconnecter(); throw new Error("Mot de passe incorrect"); }
+  if (!r.ok || d.erreur) throw new Error(d.erreur || "erreur " + r.status);
+  return d;
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dateFr = (d) => new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// ---------- Connexion ----------
+function deconnecter() {
+  mdp = ""; localStorage.removeItem("mdp");
+  $("#vue-connexion").classList.remove("cache"); $("#vue-reglages").classList.add("cache"); $("#deconnexion").classList.add("cache");
+}
+async function charger() {
+  const d = await appel("lire");
+  reglages = d.reglages; origine = JSON.stringify(reglages); messages = d.messages;
+  $("#vue-connexion").classList.add("cache"); $("#vue-reglages").classList.remove("cache"); $("#deconnexion").classList.remove("cache");
+  afficherTout();
+}
+$("#form-connexion").onsubmit = async (e) => {
+  e.preventDefault(); mdp = $("#mdp").value.trim(); $("#erreur-connexion").textContent = "…";
+  try { await charger(); localStorage.setItem("mdp", mdp); $("#erreur-connexion").textContent = ""; }
+  catch (err) { $("#erreur-connexion").textContent = err.message; }
+};
+$("#deconnexion").onclick = deconnecter;
+
+// ---------- Mot pour Lucie ----------
+function apercuEink() {
+  const msg = $("#message").value.trim() || (messages[0] && messages[0].texte) || "";
+  const titre = esc((reglages && reglages.accueil) || "Coucou Lucie !");
+  const bt = (n, t, s, top) => `<div class="bt" style="top:${top}cqw"><i>${n}</i><span>${t}<small>${s}</small></span></div>`;
+  $("#apercu-eink").innerHTML = msg
+    ? `<div class="t">${titre}</div><div class="boite"><b>Mot de Mathis</b><p>${esc(msg)}</p></div>` +
+      bt(1, "Je pars bientôt", "métros + météo", 38) + bt(2, "Ampoules", "allumer / éteindre", 48) + bt(3, "LED du mur", "allumer / éteindre", 58) +
+      `<div class="pied">▭ 100 %</div>`
+    : `<div class="t" style="top:10cqw">${titre}</div>` + bt(1, "Je pars bientôt", "métros + météo", 26) +
+      bt(2, "Ampoules", "allumer / éteindre", 39) + bt(3, "LED du mur", "allumer / éteindre", 52) + `<div class="pied">▭ 100 %</div>`;
+}
+function afficherHistorique() {
+  $("#historique").innerHTML = messages.map((m) =>
+    `<li><div><small>${dateFr(m.cree_le)}</small>${esc(m.texte)}</div><button class="lien" data-id="${m.id}">Supprimer</button></li>`).join("");
+  apercuEink();
+}
+$("#message").oninput = () => { $("#compteur").textContent = $("#message").value.length; apercuEink(); };
+$("#envoyer").onclick = async () => {
+  const texte = $("#message").value.trim(); if (!texte) return;
+  $("#envoyer").disabled = true;
+  try { messages = (await appel("message", { texte })).messages; $("#message").value = ""; $("#compteur").textContent = 0;
+    afficherHistorique(); toast("Envoyé : elle le verra au prochain appui"); }
+  catch (e) { toast(e.message); } finally { $("#envoyer").disabled = false; }
+};
+$("#historique").onclick = async (e) => {
+  const id = e.target.dataset.id; if (!id || !confirm("Supprimer ce message ?")) return;
+  try { messages = (await appel("supprimer", { id })).messages; afficherHistorique(); toast("Supprimé"); } catch (err) { toast(err.message); }
+};
+
+// ---------- Trajets ----------
+function afficherTrajets() {
+  $("#trajets").innerHTML = reglages.trajets.map((t, i) => `
+    <div class="trajet" data-i="${i}">
+      <div class="trajet-tete">
+        <strong><span class="pastille">${esc(t.ligne)}</span>${esc(t.station)} → ${esc(t.direction)}</strong>
+        ${reglages.trajets.length > 1 ? `<button class="lien" data-suppr="${i}">Retirer</button>` : ""}
+      </div>
+      <label>Nom affiché</label>
+      <input type="text" maxlength="12" data-champ="nom" value="${esc(t.nom)}">
+      <label>Temps de chez elle au quai</label>
+      <div class="ligne">
+        <input type="number" min="0" max="60" data-champ="min" value="${Math.floor(t.marche_s / 60)}"><span class="note">min</span>
+        <input type="number" min="0" max="59" data-champ="sec" value="${t.marche_s % 60}"><span class="note">s</span>
+      </div>
+      <label>Changer de station</label>
+      <input type="search" placeholder="Ex. : Villiers, Saint-Lazare…" data-recherche>
+      <ul class="resultats"></ul>
+    </div>`).join("");
+  $("#ajouter-trajet").classList.toggle("cache", reglages.trajets.length >= 2);
+}
+$("#trajets").addEventListener("input", (e) => {
+  const bloc = e.target.closest(".trajet"); if (!bloc) return;
+  const t = reglages.trajets[+bloc.dataset.i], c = e.target.dataset.champ;
+  if (c === "nom") t.nom = e.target.value;
+  if (c === "min" || c === "sec") {
+    const m = +bloc.querySelector('[data-champ=min]').value || 0, s = +bloc.querySelector('[data-champ=sec]').value || 0;
+    t.marche_s = m * 60 + s;
+  }
+  if (e.target.dataset.recherche !== undefined) rechercher(bloc, e.target.value);
+  verifierModifs();
+});
+let minuterie;
+function rechercher(bloc, q) {
+  clearTimeout(minuterie);
+  const ul = bloc.querySelector(".resultats");
+  if (q.trim().length < 3) { ul.innerHTML = ""; return; }
+  minuterie = setTimeout(async () => {
+    ul.innerHTML = `<li class="note">Recherche…</li>`;
+    try {
+      const { stations } = await appel("chercher", { q });
+      ul.innerHTML = stations.length ? stations.map((s) => `<li><button data-station="${esc(s.id)}" data-nom="${esc(s.nom)}">${esc(s.nom)}</button></li>`).join("")
+        : `<li class="note">Aucune station trouvée</li>`;
+    } catch (e) { ul.innerHTML = `<li class="note">${esc(e.message)}</li>`; }
+  }, 350);
+}
+$("#trajets").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const bloc = b.closest(".trajet"), ul = bloc && bloc.querySelector(".resultats");
+  if (b.dataset.suppr !== undefined) { reglages.trajets.splice(+b.dataset.suppr, 1); afficherTrajets(); verifierModifs(); return; }
+  if (b.dataset.station) {
+    const nomStation = b.dataset.nom.replace(/ \([^)]*\)$/, "");
+    ul.innerHTML = `<li class="note">Chargement des quais…</li>`;
+    try {
+      const { quais } = await appel("quais", { station: b.dataset.station });
+      ul.innerHTML = quais.map((q) => `<li><button data-quai="${q.quai}" data-ligne="${esc(q.ligne)}" data-dir="${esc(q.direction)}" data-st="${esc(nomStation)}">
+        <span class="pastille">${esc(q.ligne)}</span>${esc(q.direction)} <small>${esc(q.mode)}</small></button></li>`).join("") || `<li class="note">Aucun quai</li>`;
+    } catch (err) { ul.innerHTML = `<li class="note">${esc(err.message)}</li>`; }
+  }
+  if (b.dataset.quai) {
+    Object.assign(reglages.trajets[+bloc.dataset.i], { quai: b.dataset.quai, ligne: b.dataset.ligne,
+      direction: b.dataset.dir.slice(0, 22), station: b.dataset.st.slice(0, 20) });
+    afficherTrajets(); verifierModifs(); toast("Station choisie : pense à enregistrer");
+  }
+});
+$("#ajouter-trajet").onclick = () => {
+  reglages.trajets.push({ nom: "Trajet", station: "Courcelles", ligne: "2", direction: "Nation", quai: "22121", marche_s: 300 });
+  afficherTrajets(); verifierModifs();
+};
+$("#marge").oninput = (e) => { reglages.marge_s = Math.round((+e.target.value || 0) * 60); verifierModifs(); };
+
+// ---------- Lumières ----------
+const PRESETS = [["Blanc chaud", "#FFB46B"], ["Blanc", "#FFFFFF"], ["Orange", "#FF6A00"], ["Rouge", "#FF0000"],
+  ["Rose", "#FF4FA3"], ["Violet", "#8A2BE2"], ["Bleu", "#1E50FF"], ["Vert", "#00C853"]];
+function afficherLumieres() {
+  $("#lumieres").innerHTML = [["ampoules", "Ampoules (bouton 2)"], ["led", "LED du mur (bouton 3)"]].map(([cle, nom]) => `
+    <div class="trajet" data-l="${cle}">
+      <strong>${nom}</strong>
+      <div class="couleur" style="margin-top:10px">
+        <input type="color" value="${reglages[cle].couleur.toLowerCase()}" data-c>
+        <div style="flex:1"><label style="margin:0 0 2px">Luminosité : <b>${reglages[cle].luminosite} %</b></label>
+        <input type="range" min="1" max="100" value="${reglages[cle].luminosite}" data-lum></div>
+      </div>
+      <div class="puces">${PRESETS.map(([n, c]) => `<button data-p="${c}"><span style="background:${c}"></span>${n}</button>`).join("")}</div>
+    </div>`).join("") + `<p class="note" style="margin:10px 0 0">Les commandes Bluetooth seront vérifiées quand les ampoules seront là.</p>`;
+}
+$("#lumieres").addEventListener("input", (e) => {
+  const bloc = e.target.closest("[data-l]"), l = reglages[bloc.dataset.l];
+  if (e.target.dataset.c !== undefined) l.couleur = e.target.value.toUpperCase();
+  if (e.target.dataset.lum !== undefined) { l.luminosite = +e.target.value; bloc.querySelector("b").textContent = l.luminosite + " %"; }
+  verifierModifs();
+});
+$("#lumieres").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  const bloc = b.closest("[data-l]"); reglages[bloc.dataset.l].couleur = b.dataset.p;
+  bloc.querySelector("[data-c]").value = b.dataset.p.toLowerCase(); verifierModifs();
+});
+
+// ---------- Écran ----------
+$("#accueil").oninput = (e) => { reglages.accueil = e.target.value; apercuEink(); verifierModifs(); };
+$("#retour").oninput = (e) => { reglages.retour_accueil_min = +e.target.value || 5; verifierModifs(); };
+$("#meteo").onchange = (e) => { reglages.meteo.active = e.target.checked; verifierModifs(); };
+
+$("#btn-apercu").onclick = async () => {
+  const p = $("#apercu"); p.classList.remove("cache"); p.textContent = "…";
+  try { p.textContent = (await appel("apercu")).texte; } catch (e) { p.textContent = e.message; }
+};
+
+// ---------- Enregistrement ----------
+function verifierModifs() { $("#barre").classList.toggle("visible", JSON.stringify(reglages) !== origine); }
+function afficherTout() {
+  $("#accueil").value = reglages.accueil; $("#retour").value = reglages.retour_accueil_min;
+  $("#meteo").checked = reglages.meteo.active; $("#marge").value = reglages.marge_s / 60;
+  afficherTrajets(); afficherLumieres(); afficherHistorique(); verifierModifs();
+}
+$("#annuler").onclick = () => { reglages = JSON.parse(origine); afficherTout(); };
+$("#enregistrer").onclick = async () => {
+  $("#enregistrer").disabled = true;
+  try { reglages = (await appel("enregistrer", { reglages })).reglages; origine = JSON.stringify(reglages); afficherTout();
+    toast("Enregistré : appliqué au prochain appui sur le bouton 1"); }
+  catch (e) { toast(e.message); } finally { $("#enregistrer").disabled = false; }
+};
+window.addEventListener("beforeunload", (e) => { if (reglages && JSON.stringify(reglages) !== origine) e.preventDefault(); });
+
+if (mdp) charger().catch(() => deconnecter());
+</script>
+</body>
+</html>
